@@ -462,6 +462,9 @@ func main() {
 			cancel(err)
 		case <-ctx.Done():
 			err = context.Cause(ctx)
+			if stderrors.Is(err, appcontext.ErrTerminated) {
+				err = nil
+			}
 		}
 
 		bklog.G(ctx).Infof("stopping server")
