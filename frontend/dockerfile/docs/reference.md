@@ -1896,6 +1896,17 @@ named `arr[0].txt`, use the following;
 COPY arr[[]0].txt /dest/
 ```
 
+#### Symbolic links
+
+By default, if a source path names or matches a symbolic link, `COPY` follows
+the link and copies the target. The build fails if the target is missing from
+the source filesystem. When copying from the build context, the target must
+resolve to a path within that context that `.dockerignore` hasn't excluded.
+
+When `COPY` copies a directory's contents, it preserves symbolic links inside
+the directory, even if they are dangling. This also applies when `--exclude`
+filters the directory's contents.
+
 ### Destination
 
 If the destination path begins with a forward slash, it's interpreted as an
@@ -1961,6 +1972,8 @@ COPY --from=nginx:latest /etc/nginx/nginx.conf /nginx.conf
 
 The source path of `COPY --from` is always resolved from filesystem root of the
 image or stage that you specify.
+
+For symlink handling, see [Symbolic links](#symbolic-links).
 
 ### COPY --chmod
 
@@ -2149,6 +2162,10 @@ COPY --parents ./x/./y/*.txt /parents/
 # /parents/y/a.txt
 # /parents/y/b.txt
 ```
+
+With `--parents`, `COPY` preserves symbolic links it selects, including
+dangling links. When the source path contains `/./`, `COPY` follows symbolic
+links in the path before that point to locate the source directory.
 
 The `**` wildcard matches any number of path components, including none, and
 can be used to recursively match files across directory levels:
